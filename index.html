@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>115Q2-2: 祥鼎食品機械｜AI 辦公助理實戰訓練</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007E39;
+            --secondary-color: #2D6A4F;
+            --accent-color: #f59e0b;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --success-color: #10b981;
+            --dark-bg: #1a1a2e;
+            --light-bg: #f8fafc;
+            --text-dark: #1e293b;
+            --text-light: #ffffff;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        body {
+            font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+            line-height: 1.8;
+            color: var(--text-dark);
+            background: #f8fafc;
+            background-image:
+                radial-gradient(at 0% 0%, hsla(145, 100%, 96%, 1) 0, transparent 50%),
+                radial-gradient(at 100% 0%, hsla(156, 100%, 94%, 1) 0, transparent 50%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* Sidebar Styles */
+        #sidebar {
+            width: 320px;
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+            color: var(--text-light);
+            padding: 30px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 50;
+            transition: transform 0.3s ease-in-out;
+            box-shadow: 10px 0 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 0 25px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #4ade80;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-item {
+            padding: 15px 25px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            font-size: 1.05rem;
+            border-left: 4px solid transparent;
+        }
+
+        .sidebar-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-left-color: rgba(74, 222, 128, 0.5);
+        }
+
+        .sidebar-item.active {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 700;
+            border-left-color: #4ade80;
+        }
+
+        /* Main Content Styles */
+        #main-content {
+            margin-left: 320px;
+            flex: 1;
+            padding: 40px;
+            width: calc(100% - 320px);
+        }
+
+        #content-display {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            min-height: 80vh;
+        }
+
+        /* Section Animation */
+        .lesson-section {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .lesson-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Section Header */
+        .lesson-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 50px 40px;
+            border-bottom: 5px solid var(--accent-color);
+        }
+
+        .lesson-header h2 {
+            font-size: 2.2em;
+            font-weight: 900;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Typography & Content */
+        .lesson-content {
+            padding: 40px;
+            font-size: 1.05rem;
+        }
+
+        .section-title {
+            color: var(--primary-color);
+            font-size: 1.8em;
+            margin: 40px 0 20px 0;
+            padding-bottom: 12px;
+            border-bottom: 3px solid var(--primary-color);
+            font-weight: 800;
+        }
+
+        .meta-tag {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 6px 16px;
+            border-radius: 9999px;
+            font-size: 0.9em;
+            backdrop-filter: blur(8px);
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            margin-right: 8px;
+            color: #f8fafc;
+        }
+
+        /* Code Block & Button */
+        .code-container {
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .code-block {
+            background: #1e293b;
+            color: #f8fafc;
+            padding: 20px 25px 20px 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+            margin: 0;
+            font-family: monospace;
+            font-size: 0.95em;
+            line-height: 1.7;
+            border: 1px solid #334155;
+            white-space: pre-wrap;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .copy-btn.copied {
+            background: var(--success-color);
+            border-color: var(--success-color);
+        }
+
+        /* Buttons & Alerts */
+        .quick-links {
+            background: var(--light-bg);
+            border-radius: 16px;
+            padding: 25px;
+            margin: 30px 0;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            background: white;
+            border-radius: 9999px;
+            border: 1px solid var(--border-color);
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-pill:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+
+        .alert {
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 5px solid;
+            background: #fff;
+        }
+
+        .alert-success {
+            background: #ecfdf5;
+            border-color: var(--success-color);
+        }
+
+        .alert-warning {
+            background: #fffbeb;
+            border-color: var(--warning-color);
+        }
+
+        /* Sidebar Label & Sub-items */
+        .sidebar-label {
+            padding: 8px 25px 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(74, 222, 128, 0.65);
+            cursor: default;
+            margin-top: 10px;
+            border-left: 4px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sidebar-sub { padding-left: 45px; font-size: 0.95rem; }
+        .sidebar-time {
+            font-size: 0.68rem;
+            opacity: 0.55;
+            font-weight: 400;
+            margin-left: auto;
+            white-space: nowrap;
+        }
+        /* Learning Objectives Box */
+        .objectives-box {
+            background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
+            border: 2px solid #86efac;
+            border-radius: 16px;
+            padding: 28px;
+            margin: 0 0 28px;
+        }
+        .objectives-box h3 { color: #15803d; font-size: 1.2rem; font-weight: 800; margin-bottom: 16px; }
+        .objectives-box ul {
+            list-style: none; padding: 0; margin: 0 0 12px;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+        }
+        .objectives-box ul li { color: #166534; font-weight: 600; font-size: 0.95rem; }
+        .objectives-time { color: #6b7280; font-size: 0.85rem; margin: 0; font-style: italic; }
+        /* Pain-point opener */
+        .pain-point-box {
+            background: linear-gradient(135deg, #1e3a5f 0%, #0f2942 100%);
+            color: white; border-radius: 16px; padding: 28px;
+            margin: 0 0 30px; position: relative; overflow: hidden;
+        }
+        .pain-point-box::before {
+            content: ''; position: absolute; top: -30px; right: -30px;
+            width: 120px; height: 120px;
+            background: rgba(74,222,128,0.1); border-radius: 50%;
+        }
+        .pain-point-box h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 12px; color: #4ade80; }
+        .pain-point-box p { opacity: 0.9; line-height: 1.7; margin: 0; }
+        .pain-point-box .answer {
+            background: rgba(74,222,128,0.15); border-left: 3px solid #4ade80;
+            padding: 12px 16px; border-radius: 0 8px 8px 0;
+            margin-top: 16px; font-weight: 600;
+        }
+        /* Prerequisite check box */
+        .prereq-box {
+            background: #eff6ff; border: 1px solid #bfdbfe;
+            border-radius: 14px; padding: 24px; margin-bottom: 30px;
+        }
+        .prereq-box h4 { color: #1d4ed8; font-size: 1.1rem; font-weight: 800; margin-bottom: 14px; }
+        /* Self-check box */
+        .self-check-box {
+            background: #f0fdf4; border: 2px solid #86efac;
+            border-radius: 14px; padding: 24px; margin-top: 28px;
+        }
+        .self-check-box h4 { color: #15803d; font-size: 1.1rem; font-weight: 800; margin-bottom: 14px; }
+        /* Checklist */
+        .checklist { list-style: none; padding: 0; margin: 0; }
+        .checklist li {
+            display: flex; align-items: flex-start; gap: 10px;
+            padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.06);
+            font-size: 0.95rem; color: #374151;
+        }
+        .checklist li:last-child { border-bottom: none; }
+        .checklist input[type="checkbox"] {
+            width: 18px; height: 18px; margin-top: 2px;
+            flex-shrink: 0; accent-color: #16a34a; cursor: pointer;
+        }
+        /* FAQ box */
+        .faq-box {
+            background: #fffbeb; border: 1px solid #fde68a;
+            border-radius: 14px; padding: 22px; margin-top: 20px;
+        }
+        .faq-box h4 { color: #92400e; font-size: 1rem; font-weight: 800; margin-bottom: 12px; }
+        .faq-item { margin-bottom: 12px; }
+        .faq-item:last-child { margin-bottom: 0; }
+        .faq-question { font-weight: 700; color: #78350f; font-size: 0.9rem; margin: 0 0 4px; }
+        .faq-answer { color: #92400e; font-size: 0.88rem; margin: 0; padding-left: 12px; border-left: 2px solid #fcd34d; }
+
+        /* Mobile Adjustments */
+        #menu-toggle-btn {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            #sidebar {
+                transform: translateX(-100%);
+                width: 300px;
+            }
+
+            #sidebar.open {
+                transform: translateX(0);
+            }
+
+            #main-content {
+                margin-left: 0;
+                width: 100%;
+                padding-top: 80px;
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+
+            #menu-toggle-btn {
+                display: block;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <button id="menu-toggle-btn">選單</button>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav id="sidebar">
+            <div class="sidebar-header">
+                <h2>115Q2-2<br>祥鼎食品機械<br>AI 辦公助理實戰訓練</h2>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-item active" onclick="showLesson('intro')"><span>💡</span> 第一階段：觀念破冰<span class="sidebar-time">~15 分</span></li>
+                <li class="sidebar-item" onclick="showLesson('setup')"><span>🔒</span> 第二階段：環境與資安<span class="sidebar-time">~10 分</span></li>
+                <li class="sidebar-label">⚡ 第三階段：實戰任務（通打）</li>
+                <li class="sidebar-item sidebar-sub" onclick="showLesson('practice-files')"><span>📂</span> 任務一：客戶資料收納<span class="sidebar-time">~10 分</span></li>
+                <li class="sidebar-item sidebar-sub" onclick="showLesson('practice-ocr')"><span>📝</span> 任務二：手寫工單數位化<span class="sidebar-time">~10 分</span></li>
+                <li class="sidebar-item sidebar-sub" onclick="showLesson('practice-form')"><span>🧾</span> 任務三：舊報價→新報價<span class="sidebar-time">~10 分</span></li>
+                <li class="sidebar-item sidebar-sub" onclick="showLesson('practice-calendar')"><span>📅</span> 任務四：會議待辦進日曆<span class="sidebar-time">~10 分</span></li>
+                <li class="sidebar-label">🎯 第三階段後段：角色分流</li>
+                <li class="sidebar-item sidebar-sub" onclick="showLesson('role-practice')"><span>👥</span> 四角色專案演練<span class="sidebar-time">~20 分</span></li>
+                <li class="sidebar-item" onclick="showLesson('skills-library')"><span>🧰</span> 技能工具庫（12 個）<span class="sidebar-time">~10 分</span></li>
+                <li class="sidebar-item" onclick="showLesson('advance')"><span>🚀</span> 第四階段：進階展示<span class="sidebar-time">~10 分</span></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main id="main-content">
+            <div id="content-display">
+                
+                <!-- 第一階段：觀念破冰 -->
+                <section id="intro" class="lesson-section active">
+                    <div class="lesson-header">
+                        <span class="meta-tag">破除舊思維</span>
+                        <h2>第一階段：從「查資料」到「幫我做」</h2>
+                        <p class="mt-2 opacity-90">建立你的 AI 老闆心態：學習如何將任務「交辦」出去。</p>
+                    </div>
+                    <div class="lesson-content">
+
+                        <!-- 學習目標承諾框 -->
+                        <div class="objectives-box">
+                            <h3>📋 本次課程結束，你將能…</h3>
+                            <ul>
+                                <li>✅ 獨立設定 Claude Cowork 安全工作區（對機敏的報價/BOM/客戶資料有正確的權限觀念）</li>
+                                <li>✅ 用一句話指令完成 4 種祥鼎日常業務（客戶資料整理、手寫工單數位化、舊報價轉新報價、會議待辦進日曆）</li>
+                                <li>✅ 依角色（業務／研發／行銷／電機）各自完成一份貼近職責的演練</li>
+                                <li>✅ 安裝並客製化 12 個 AI 技能 SOP 範本（含 4 個製造業專用技能）</li>
+                                <li>✅ 把最討厭的重複文書作業「外包」給 AI，每週至少省下 3 小時</li>
+                            </ul>
+                            <p class="objectives-time">⏱ 預計總時長：約 100 分鐘（含動手操作）｜🔵 對象：業務／研發／行銷／電機主管</p>
+                        </div>
+
+                        <!-- 痛點開場 -->
+                        <div class="pain-point-box">
+                            <h3>🙋 先問大家一個問題</h3>
+                            <p>過去一週，你有沒有遇過這幾種情境？<br>
+                            📌 業務：客戶要報價，你翻去年某案的 Excel 翻了 20 分鐘<br>
+                            📌 研發：新機 BOM 要比對舊機差了哪些料號，一行一行對<br>
+                            📌 行銷：展會回來一疊名片要 key 進通訊錄<br>
+                            📌 電機：師傅帶回來的手寫工單要手 key Excel 才能追異常<br></p>
+                            <div class="answer">➡ 如果中了任何一條……這堂課就是為你開的。今天結束後，這些事會花你不到 <strong>30 秒</strong>。</div>
+                        </div>
+
+                        <div class="section-title">核心觀念介紹</div>
+                        <p class="mb-4">傳統的 AI（如 ChatGPT）是對話式的，它「告訴你怎麼做」；而 <strong>Claude Cowork</strong> 是一個真正能動手的代理人（Agent），它能「直接幫你做完」——讀 BOM、寫報價單、整理工單、排行事曆，全部交出成品檔案。</p>
+                        
+                        <div class="alert alert-success">
+                            <h3 class="font-bold text-green-800 text-lg mb-2">🎯 三種工具，各有所長</h3>
+                            <ul class="list-disc pl-5 text-green-900 space-y-2">
+                                <li><strong>Chat 工具 vs. Cowork：</strong>Chat 工具（如 ChatGPT）擅長即時對話與諮詢；Cowork 的獨特優勢在於直接對你的本機資料夾執行讀寫操作，<strong>省去中間所有複製貼上步驟</strong>，產出真實成品。<sup class="text-xs"><a href="#ref-1" class="text-blue-600 hover:text-blue-800 hover:underline">[註1]</a></sup></li>
+                                <li><strong>NotebookLM vs. Cowork：</strong>NotebookLM 是幫你「想」（查資料、做摘要）；Cowork 是幫你「做」（留下具體的 Excel、Word 等真實工作成果）。<sup class="text-xs"><a href="#ref-2" class="text-blue-600 hover:text-blue-800 hover:underline">[註2]</a></sup></li>
+                                <li><strong>主動執行：</strong>你只需給予目標（如：整理桌面），它會自動拆解步驟、規劃計畫並執行，不需你一對一引導。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 第二階段：立刻就緒：打造專屬安全工作區 -->
+                <section id="setup" class="lesson-section">
+                    <div class="lesson-header">
+                        <span class="meta-tag">防護機制</span>
+                        <h2>第二階段：打造專屬安全工作區</h2>
+                        <p class="mt-2 opacity-90">實作你的沙盒 (Sandbox) 環境，讓 AI 發揮作用同時保障電腦安全。</p>
+                    </div>
+                    <div class="lesson-content">
+
+                        <!-- 前置確認清單 -->
+                        <div class="prereq-box">
+                            <h4>📋 開始前確認清單（請逐項打勾！）</h4>
+                            <ul class="checklist">
+                                <li><input type="checkbox"> 我的電腦已安裝 <strong>Claude Desktop</strong>（尚未安裝？<a href="https://claude.ai/download" target="_blank" class="text-blue-600 underline">點此前往下載頁面</a>）</li>
+                                <li><input type="checkbox"> 我已使用帳號成功登入 Claude Desktop</li>
+                                <li><input type="checkbox"> 我的電腦桌面有空間建立新的練習資料夾</li>
+                            </ul>
+                            <p class="text-blue-700 text-sm mt-3 font-semibold">✅ 三項全部確認後，再繼續下方步驟！</p>
+                        </div>
+
+                        <div class="section-title">操作核心：最小權限原則</div>
+                        
+                        <p>為了保障隱私（尤其是<strong>報價、BOM、客戶名單、合約條件</strong>這類商業機密），Claude Cowork 採取「最小權限原則」。我們現在要在桌面上建立一個絕對安全的練習環境：</p>
+
+                        <div class="bg-gray-50 border border-gray-200 p-6 rounded-2xl my-6 shadow-sm">
+                            <h4 class="text-xl font-bold text-slate-800 mb-4 border-b pb-2">🛠️ 實機操作步驟</h4>
+                            <ol class="list-decimal list-inside space-y-4 text-slate-700 text-lg">
+                                <li>請在您的電腦桌面上建立一個新資料夾，建議命名為 <strong><code>祥鼎_AI訓練區</code></strong>。</li>
+                                <li>在 Claude Desktop 軟體上方分頁切換到 <strong>「Cowork (或 Tasks)」</strong>。</li>
+                                <li>手動勾選介面上的 <strong>「Work in a Folder」</strong> 並選擇剛剛建立的目錄。</li>
+                                <li>請選擇 <strong>「Always Allow (永久授權)」</strong>，以確保 AI 在這堂課中能無縫為您服務！</li>
+                                <li><strong>⚠️ 重要提醒：</strong>請<strong>不要</strong>把整個 D 槽或公司共用磁碟直接授權給 Cowork；只開放本次課程要用的練習資料夾就好。</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="my-6 text-center">
+                            <img src="https://cdn.prod.website-files.com/6889473510b50328dbb70ae6/6972a1d3d9f82138ceba7cb9_cowork-how-01.webp" alt="選擇授權資料夾介面示意圖" class="rounded-xl shadow-md border border-gray-200 mx-auto max-w-full h-auto" style="max-height: 400px;">
+                            <p class="text-gray-500 text-sm mt-2">▲ 介面示意：輸入專屬指令，並選定要讓它操作的資料夾</p>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <h3 class="font-bold text-yellow-800 text-lg mb-2">🛡️ 安全與風險強心針（安神丸）</h3>
+                            <p class="text-yellow-900">
+                                很多人會擔心「AI 會不會把我們的報價、BOM 偷偷傳出去？」答案是：只要用法正確就不會。它有嚴格的安全機制<sup class="text-xs"><a href="#ref-1" class="text-blue-600 hover:text-blue-800 hover:underline">[註1]</a></sup>：<br>
+                                <strong>1. 沙盒隔離 (Sandbox)：</strong>Cowork 在虛擬的隔離環境中執行，不會動到你電腦原本的檔案。<br>
+                                <strong>2. 明確授權：</strong>它「絕對無法」自動翻閱整台電腦，<strong>只能看到你授權的那個資料夾</strong>。所以財務磁碟、ERP 匯出檔都不要直接授權。<br>
+                                <strong>3. 刪除確認：</strong>只要牽涉到刪除檔案或覆蓋舊檔，未經你點擊視窗確認，AI 絕對不會自己亂動。<br>
+                                <strong>4. 企業版資料不上網訓練：</strong>Anthropic 企業方案（Team/Enterprise）對話內容<strong>不會被拿去訓練模型</strong>，報價、BOM 內容不會變成別家的答案。
+                            </p>
+                        </div>
+
+                        <div class="alert alert-warning mt-6" style="background:#fff7ed;border-color:#fed7aa;">
+                            <h3 class="font-bold text-orange-800 text-lg mb-2">🏭 祥鼎內部資安守則（請遵守）</h3>
+                            <ul class="list-disc pl-5 text-orange-900 space-y-1">
+                                <li>❌ <strong>不要</strong>把未加密的客戶合約、獨家代理協議、成本結構表拖進 AI 工作區</li>
+                                <li>❌ <strong>不要</strong>讓 AI 自動把對話內容寄給客戶（請自己再看一次再寄）</li>
+                                <li>❌ <strong>不要</strong>把公司共用磁碟整顆授權給 Cowork；只開練習資料夾</li>
+                                <li>✅ 可以：報價草稿、BOM 初版、客訴回覆、會議紀錄、LINE 對話整理</li>
+                                <li>✅ 對外檔案一律<strong>存成新檔</strong>，不要直接覆蓋原始檔（避免 AI 誤改原件）</li>
+                            </ul>
+                        </div>
+
+                        <div class="alert alert-info mt-6 bg-blue-50 border border-blue-200">
+                            <h3 class="font-bold text-blue-800 text-lg mb-2">🔍 成果驗證強心針（驗證丸）</h3>
+                            <p class="text-blue-900">
+                                很多新手會誤以為「AI 做的東西 100% 正確」。請記住最佳實務核心：<strong>「信任，但要驗證 (Trust, but Verify)」</strong>！<br>
+                                AI 是你極度高效的實習生，它可以幫你省下 90% 的搬磚苦力活（如：抓取工單金額、比對 BOM 差異、整理長篇 LINE 對話）。<br>
+                                但 <strong>最後 10% 的數值真偽與邏輯判斷</strong>，責任依然在人類主管（也就是你）身上！<br>
+                                <strong>尤其：報價單送客戶前、BOM 差異報告送廠商前、客訴信回覆送主管前，請務必逐項抽驗！</strong>
+                            </p>
+                        </div>
+                        
+                        <div class="my-6 text-center">
+                            <img src="https://cdn.prod.website-files.com/6889473510b50328dbb70ae6/6972a1d40a6e040ed0666235_cowork-how-03.webp" alt="動作執行確認介面" class="rounded-xl shadow-md border border-gray-200 mx-auto max-w-full h-auto" style="max-height: 400px;">
+                            <p class="text-gray-500 text-sm mt-2">▲ 介面示意：任何重要或毀滅性動作（如刪除）前，皆會跳出確認視窗</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 第三階段任務一：自動化檔案收納術 -->
+                <section id="practice-files" class="lesson-section">
+                    <div class="lesson-header">
+                        <span class="meta-tag">實戰 Aha Moment!</span>
+                        <h2>任務一：客戶資料夾自動收納</h2>
+                        <p class="mt-2 opacity-90">模擬你從業務、維修、展會帶回來的一堆雜檔，秒分類歸位。</p>
+                    </div>
+                    <div class="lesson-content">
+                        <div class="section-title">📦 下載實作素材</div>
+                        <p>這是一個模擬業務端常見的混亂資料夾：裡面有上海 FHC 展會照片、機台故障照、隨手拍的展會機台照、擷圖、手寫工單掃描檔、客戶詢價信、會議紀錄、報價相關 Excel... 檔名一堆 DSC_0045.jpg、IMG_9921.jpg、Screenshot_0412.png，根本看不出是什麼。請下載後解壓縮至您的「祥鼎_AI訓練區」資料夾。</p>
+
+                        <div class="quick-links">
+                            <a href="115Q2-2_練習素材包.zip" class="btn-pill" download>⬇️ 點此下載：115Q2-2 練習素材包.zip</a>
+                        </div>
+
+                        <div class="section-title mt-10">💬 交辦這項任務 !</div>
+                        <p>請將下方指令貼入您的 Claude Cowork 對話框，觀察它是如何像一個祕書一樣幫您把檔案歸位：</p>
+
+                        <div class="code-container">
+                            <button class="copy-btn" onclick="copyPrompt(this)">📋 複製</button>
+                            <div class="code-block">請幫我把這個資料夾裡的檔案分門別類建不同資料夾裝好（建議分：展會照片、機台故障照、手寫工單、客戶信件、會議紀錄、Excel 報表）。
+另外，那些檔名看不懂的圖片（像 DSC_0045.jpg、IMG_9921_blur.jpg、Screenshot_2026-04-12_1430.png），請你打開看過後，改成看得懂的中文名稱，並保留日期。</div>
+                        </div>
+
+                        <div class="self-check-box">
+                            <h4>✅ 任務一完成自我檢核</h4>
+                            <ul class="checklist">
+                                <li><input type="checkbox"> 祥鼎_AI訓練區裡出現了「展會照片」「機台故障照」「手寫工單」「客戶信件」「會議紀錄」「Excel 報表」等子資料夾</li>
+                                <li><input type="checkbox"> 原本 DSC_0045.jpg / IMG_9921.jpg / Screenshot 檔名已換成看得懂的中文（例：展會_上海FHC機台_2026-04.jpg）</li>
+                                <li><input type="checkbox"> AI 沒有私自操作我指定資料夾以外的地方</li>
+                                <li><input type="checkbox"> 原始檔還在（沒有被刪除），只是多了分類資料夾與改名</li>
+                            </ul>
+                        </div>
+
+                        <div class="faq-box">
+                            <h4>❓ 常見狀況排解</h4>
+                            <div class="faq-item">
+                                <p class="faq-question">Q：AI 說「找不到資料夾」或「沒有檔案」？</p>
+                                <p class="faq-answer">➡ 確認 Cowork 上方已選定正確的工作資料夾（Work in a Folder），確認練習素材包已解壓縮。</p>
+                            </div>
+                            <div class="faq-item">
+                                <p class="faq-question">Q：AI 把我重要的檔案搬錯資料夾？</p>
+                                <p class="faq-answer">➡ 直接跟它說：「XXX.jpg 應該要歸在『機台故障照』，請重新搬」；這就是 Trust but Verify 的實踐。</p>
+                            </div>
+                            <div class="faq-item">
+                                <p class="faq-question">Q：AI 做到一半停下來問我問題？</p>
+                                <p class="faq-answer">➡ 這是正常的確認行為！直接回覆「可以，繼續」就會繼續執行。</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 第三階段任務二：手寫工單數位化 -->
+                <section id="practice-ocr" class="lesson-section">
+                    <div class="lesson-header">
+                        <span class="meta-tag">進階生產力</span>
+                        <h2>任務二：手寫維修工單秒變 Excel</h2>
+                        <p class="mt-2 opacity-90">告別師傅帶回來的一疊紙本工單要人工 key，AI 視覺能力直接轉結構化資料。</p>
+                    </div>
+                    <div class="lesson-content">
+                        <div class="section-title">📄 實境挑戰：維修工單數位化</div>
+                        <p>剛才下載的資料夾中有一張 <strong>維修工單_手寫.jpg</strong>，這是電機部陳志明師傅 4/20 去新北三重信豐豆類做 MG-200 磨漿機保外維修後帶回來的工單。內容涵蓋：工單編號（RMA-0420）、機型序號、故障描述（出漿口軸封再次漏漿）、處理方式（更換 TC30x52x10 油封、NSK 6308ZZ 軸承）、工時與材料費等。現在我們直接發包給 AI 做成 Excel 記錄、並同時產出一份客戶通知信！</p>
+
+                        <div class="code-container mt-6">
+                            <button class="copy-btn" onclick="copyPrompt(this)">📋 複製</button>
+                            <div class="code-block">請幫我看那張手寫維修工單的圖片（維修工單_手寫.jpg）。
+第一步：辨識工單上所有欄位（工單編號、派工日期、客戶、機型序號、故障現象、處理方式、更換零件、工時、材料費、維修人員），轉成一個結構化的 Excel 檔「維修工單_2026Q2.xlsx」，每個欄位一列，並在最下方加總材料費。
+第二步：再幫我產出一份 Word 格式的客戶維修完工通知信（正體中文、專業語氣），抬頭給「信豐豆類 王協理」，內文簡述這次的故障、處理內容、建議客戶觀察期，末尾附上我的署名欄位。</div>
+                        </div>
+
+                        <div class="bg-gray-50 p-5 mt-8 border-l-4 border-green-500 rounded-r-lg italic text-gray-600">
+                            💡 講師小提醒：此過程中你會看到 AI 直接生成 .xlsx 與 .docx 到你的資料夾——這才是「專業成品 (Professional Outputs)」的真正意義。不只把字讀出來，還直接組出公司要的格式。
+                        </div>
+
+                        <div class="self-check-box">
+                            <h4>✅ 任務二完成自我檢核</h4>
+                            <ul class="checklist">
+                                <li><input type="checkbox"> 資料夾中出現了「維修工單_2026Q2.xlsx」</li>
+                                <li><input type="checkbox"> Excel 欄位完整（工單編號、機型、序號、故障、處理、零件、工時、費用）</li>
+                                <li><input type="checkbox"> 工單上的關鍵英數字（RMA-0420、MG-200、TC30x52x10、NSK 6308ZZ）都有正確辨識</li>
+                                <li><input type="checkbox"> 資料夾中出現了 .docx 的客戶維修完工通知信</li>
+                            </ul>
+                        </div>
+
+                        <div class="faq-box">
+                            <h4>❓ 常見狀況排解</h4>
+                            <div class="faq-item">
+                                <p class="faq-question">Q：AI 認錯某個手寫數字（例如把 6308 看成 8308）？</p>
+                                <p class="faq-answer">➡ 直接告訴它「軸承型號應該是 NSK 6308ZZ，請修正 Excel 並重新存檔」——這就是 Trust but Verify 實踐。</p>
+                            </div>
+                            <div class="faq-item">
+                                <p class="faq-question">Q：AI 說「找不到 維修工單_手寫.jpg」？</p>
+                                <p class="faq-answer">➡ 確認練習素材包已解壓縮至安全工作區，且圖片檔名未被修改。</p>
+                            </div>
+                            <div class="faq-item">
+                                <p class="faq-question">Q：客戶信的語氣太商業/太生硬？</p>
+                                <p class="faq-answer">➡ 回一句「語氣再親切一點，像跟合作 10 年的老客戶寫」，它會重寫。</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 第三階段任務三：歷史報價單 → 新報價 -->
+                <section id="practice-form" class="lesson-section">
+                    <div class="lesson-header">
+                        <span class="meta-tag">自動填單</span>
+                        <h2>任務三：舊報價單 → 新客戶報價</h2>
+                        <p class="mt-2 opacity-90">業務最花時間的「翻舊報價、套新客戶」，AI 一句話幫你搞定——且保留公司原格式！</p>
+                    </div>
+                    <div class="lesson-content">
+                        <div class="section-title">🧾 情境說明</div>
+                        <p>業務每次接到客戶詢價，最花時間的不是算價錢，而是<strong>翻出去年類似客戶的報價單、套上新數量、重打一次</strong>。在 <code>data</code> 資料夾中有一份我們 2025 年賣給泰國 SUKSAWASDI 的實際成交報價（<strong>歷史報價單_2025泰國客戶.xlsx</strong>），另有日本田中食品的最新英文詢價信（<strong>海外客戶詢價_日本田中食品.docx</strong>），對方要 2 台 MG-300、2 台 TF-30、1 台 BP-500 與零件備品。</p>
+                        <p class="mt-2 text-red-600 font-bold">這是很多業務以為 AI 做不到的魔法：讀舊報價格式、套新客戶需求、保留公司版面完好！</p>
+
+                        <div class="section-title mt-10">💬 一句話交辦！</div>
+                        <p>像交代業務助理一樣，把舊報價跟新詢價信給它：</p>
+
+                        <div class="code-container mt-4">
+                            <button class="copy-btn" onclick="copyPrompt(this)">📋 複製</button>
+                            <div class="code-block">請參考資料夾中的「歷史報價單_2025泰國客戶.xlsx」格式，以及「海外客戶詢價_日本田中食品.docx」裡客戶的需求內容，幫我產出一份新報價單，檔名存成「報價單_日本田中食品_2026-04-20.xlsx」。
+
+維持原本報價單的排版、字體、表格線條與欄位順序（品名、型號、數量、單價 USD、小計、交期、備註）。
+客戶詢價信裡沒提到單價的品項，請按照去年泰國客戶的單價依比例估算，並在備註欄註明「[AI預估數字需確認]」。
+最下方記得要有 SUM 公式計算總額（未稅、含稅分開列）。
+最後請另外列出「業務需人工確認清單」，告訴我哪些項目是 AI 推估、哪些要找研發黃經理或電機鄭經理確認。</div>
+                        </div>
+
+                        <div class="bg-gray-50 p-5 mt-8 border-l-4 border-green-500 rounded-r-lg italic text-gray-600">
+                            💡 講師小提醒：請學員打開生成的 Excel，讓他們看原本泰國報價的格式、Logo、表頭都還在，只是品項與數字換成日本客戶的。這個「保留原廠格式 + AI 自動估價 + 自動列出待確認清單」的組合，是業務自動化最大的武器。
+                        </div>
+
+                        <div class="self-check-box">
+                            <h4>✅ 任務三完成自我檢核</h4>
+                            <ul class="checklist">
+                                <li><input type="checkbox"> 資料夾中出現了「報價單_日本田中食品_2026-04-20.xlsx」</li>
+                                <li><input type="checkbox"> 打開後，原本的表頭、框線、欄位順序與歷史報價單一致</li>
+                                <li><input type="checkbox"> 詢價信中要的 MG-300x2、TF-30x2、BP-500x1 與備品都已填入</li>
+                                <li><input type="checkbox"> 去年沒報過的品項有註記「[AI預估數字需確認]」</li>
+                                <li><input type="checkbox"> 最下方有 SUM 公式（分別列出未稅、含稅）</li>
+                                <li><input type="checkbox"> 原本 data 資料夾裡的歷史報價單未被覆蓋</li>
+                            </ul>
+                        </div>
+
+                        <div class="faq-box">
+                            <h4>❓ 常見狀況排解</h4>
+                            <div class="faq-item">
+                                <p class="faq-question">Q：新 Excel 的格式跑掉了？</p>
+                                <p class="faq-answer">➡ 在對話框補充：「請重做，嚴格保留歷史報價單的所有格式與欄寬」，AI 通常能修正。</p>
+                            </div>
+                            <div class="faq-item">
+                                <p class="faq-question">Q：AI 估的單價不合理？</p>
+                                <p class="faq-answer">➡ 直接告訴 AI「MG-300 單價應該抓 USD 58,000，請修正後重存」。你帶進來的是 domain 經驗，AI 帶進來的是速度，兩者配合才對。</p>
+                            </div>
+                            <div class="faq-item">
+                                <p class="faq-question">Q：客戶信裡有些需求看不懂（例如 CE 認證、PLC 遠端監控）？</p>
+                                <p class="faq-answer">➡ AI 會主動把看不懂的項目放到「業務需人工確認清單」。這就是「AI 自己知道自己有極限」的好習慣。</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 第三階段任務四：會議待辦同步 Google 日曆 -->
+                <section id="practice-calendar" class="lesson-section">
+                    <div class="lesson-header">
+                        <span class="meta-tag">跨應用整合</span>
+                        <h2>任務四：Q2 業務會議待辦自動進日曆</h2>
+                        <p class="mt-2 opacity-90">讓 AI 讀懂會議紀錄，自動把每項行動事項排進 Google 日曆並設提醒。</p>
+                    </div>
+                    <div class="lesson-content">
+                        <div class="section-title">📅 情境說明</div>
+                        <p>剛才的練習素材包裡有一份 <strong>Q2業務回顧會議紀錄.docx</strong>，是 4/14 剛開完的業務主管會議。裡面有 <strong>8 項跨部門行動事項</strong>，涵蓋業務／研發／行銷／電機四個部門，最早的截止日是 <strong>4/25 前出日本田中食品報價初稿</strong>。</p>
+                        <p class="mt-2">如果是以前，你得自己一條一條打開 Google 日曆，手動建立事件、設定提醒⋯⋯ 現在，我們直接交給管家搞定！</p>
+
+                        <div class="alert alert-warning mt-6">
+                            <h3 class="font-bold text-yellow-800 text-lg mb-2">⚠️ 操作前須知</h3>
+                            <p class="text-yellow-900">
+                                Claude Cowork 會透過瀏覽器幫你操作 Google 日曆，因此需要你的 <strong>Google 帳號已在瀏覽器上登入</strong>。<br>
+                                如果公司用 Outlook / Exchange 或無 Google 帳號，請使用下方的「備案方案 B」產出 .ics 檔匯入。
+                            </p>
+                        </div>
+
+                        <div class="bg-blue-50 border border-blue-200 p-5 rounded-xl my-4">
+                            <h4 class="font-bold text-blue-800 mb-3">📌 請先選擇你的操作方案</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                <div class="bg-white p-4 rounded-lg border border-blue-200">
+                                    <p class="font-bold text-green-700 mb-1">✅ 方案 A（有 Google 帳號）</p>
+                                    <p class="text-gray-600">Claude 直接操作瀏覽器，自動在 Google 日曆建立事件，使用下方藍色區塊的指令。</p>
+                                </div>
+                                <div class="bg-white p-4 rounded-lg border border-blue-200">
+                                    <p class="font-bold text-blue-700 mb-1">🔄 方案 B（Outlook / 無 Google）</p>
+                                    <p class="text-gray-600 mb-2">改用以下指令，讓 Claude 產出可匯入 Outlook 的 <code>.ics</code> 日曆檔：</p>
+                                    <div class="bg-gray-800 text-green-400 text-xs p-3 rounded font-mono">請讀取「Q2業務回顧會議紀錄.docx」，把所有待辦事項製作成一個可匯入 Outlook 的 .ics 日曆檔，每個事件設提前一天提醒。</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-title mt-10">💬 一句話交辦！（方案 A）</div>
+                        <p>不用分步驟，也不用寫一堆規格。像跟同事說話一樣，一句話就夠了：</p>
+
+                        <div class="code-container mt-4">
+                            <button class="copy-btn" onclick="copyPrompt(this)">📋 複製</button>
+                            <div class="code-block">請讀一下資料夾裡的「Q2業務回顧會議紀錄.docx」，把裡面所有行動事項幫我建到 Google 日曆上，事件名稱用「[部門] 任務摘要」格式，每個都設提前一天提醒。</div>
+                        </div>
+
+                        <div class="alert alert-success mt-6">
+                            <h3 class="font-bold text-green-800 text-lg mb-2">🎯 為什麼這麼短就夠了？</h3>
+                            <p class="text-green-900">
+                                Cowork 不是笨笨的機器人，它是一個聰明的 AI 管家。<br>
+                                它會<strong>自己判斷</strong>怎麼設定事件名稱、怎麼對應截止日、要不要寫備註。<br>
+                                你只需要講<strong>「要做什麼」</strong>就好，不用教它<strong>「怎麼做」</strong>！
+                            </p>
+                        </div>
+
+                        <div class="bg-gray-50 p-5 mt-8 border-l-4 border-green-500 rounded-r-lg italic text-gray-600">
+                            💡 講師小提醒：學員操作後可以請大家打開手機上的 Google 日曆 App，親眼看到 8 筆事件已經出現了。最近的截止日就在 4/25，明天就會收到提醒！如果想讓業務團隊真正用起來，這個流程以後每次開完會都可以跑一次。
+                        </div>
+
+                        <div class="self-check-box">
+                            <h4>✅ 任務四完成自我檢核</h4>
+                            <ul class="checklist">
+                                <li><input type="checkbox"> 方案 A：打開 Google 日曆，出現了 8 筆 AI 剛建立的事件</li>
+                                <li><input type="checkbox"> 方案 B：資料夾中出現了 .ics 檔案，且已成功匯入 Outlook 行事曆</li>
+                                <li><input type="checkbox"> 每個事件已設定「提前一天」提醒</li>
+                                <li><input type="checkbox"> 事件名稱有標出部門（例如「[業務] 日本田中食品報價初稿」）</li>
+                            </ul>
+                        </div>
+
+                        <div class="faq-box">
+                            <h4>❓ 常見狀況排解</h4>
+                            <div class="faq-item">
+                                <p class="faq-question">Q：Claude 操作瀏覽器時一直跳出「需要授權」訊息？</p>
+                                <p class="faq-answer">➡ 改用方案 B 產出 .ics 檔，同樣能達到目標，效果相同。</p>
+                            </div>
+                            <div class="faq-item">
+                                <p class="faq-question">Q：.ics 檔要怎麼匯入 Outlook？</p>
+                                <p class="faq-answer">➡ 打開 Outlook → 檔案 → 開啟與匯出 → 匯入/匯出 → 匯入 iCalendar (.ics) 即可，整個過程不到 30 秒。</p>
+                            </div>
+                            <div class="faq-item">
+                                <p class="faq-question">Q：事件數少於會議紀錄條數？</p>
+                                <p class="faq-answer">➡ 會議紀錄中有些事項被合併了（例如同一人的 2 項任務）。可請 AI「請把每一項都獨立成一個事件」。</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 第三階段後段：角色分流專案演練 -->
+                <section id="role-practice" class="lesson-section">
+                    <div class="lesson-header" style="background: linear-gradient(135deg, #7c2d12, #b45309); border-bottom: 5px solid #fbbf24;">
+                        <span class="meta-tag">🎯 角色分流</span>
+                        <h2>四角色專案演練：各挑一題，20 分鐘做出自己部門的成果</h2>
+                        <p class="mt-2 opacity-90">前面 4 題大家一起做，現在請依你的部門選一題，產出貼近你日常工作的成品。</p>
+                    </div>
+                    <div class="lesson-content">
+
+                        <div class="alert alert-info bg-blue-50 border border-blue-200">
+                            <h3 class="font-bold text-blue-800 text-lg mb-2">📌 操作方式</h3>
+                            <p class="text-blue-900">
+                                <strong>1.</strong> 打開練習素材包中的「<code>角色分流練習</code>」資料夾，裡面有 4 個角色各自的素材。<br>
+                                <strong>2.</strong> 請依你的部門<strong>挑一題做</strong>（也可以全做，時間夠的話）。<br>
+                                <strong>3.</strong> 完成後和鄰座交換看成品——不同部門看到的重點會不一樣，這就是這堂課的延伸價值。
+                            </p>
+                        </div>
+
+                        <!-- 四張角色卡 -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-8">
+
+                            <!-- 業務主管 -->
+                            <div class="bg-white p-6 rounded-xl border-2 border-blue-300 shadow-md transition hover:shadow-lg">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <div class="text-3xl">💼</div>
+                                    <h3 class="text-xl font-bold text-blue-800">業務主管</h3>
+                                </div>
+                                <p class="text-gray-700 mb-3 text-sm"><strong>情境：</strong>新北三重信豐豆類上週再次客訴 MG-200 出漿口軸封漏漿，已是今年第 3 次。老闆要你 4/22 前給一份「這到底是客戶使用不當還是我們的問題？」的內部分析，以及一封對外客訴回覆信。</p>
+                                <div class="bg-blue-50 border-l-4 border-blue-400 p-3 mb-3 text-sm">
+                                    <p class="font-semibold text-blue-800 mb-1">📂 使用素材：</p>
+                                    <ul class="text-gray-700 list-disc pl-5 space-y-1">
+                                        <li>客訴報告_信豐豆類_0403.docx</li>
+                                        <li>維修工單異常記錄_Q1.xlsx（含歷史 13 筆工單）</li>
+                                    </ul>
+                                </div>
+                                <div class="code-container" style="margin:0;">
+                                    <button class="copy-btn" onclick="copyPrompt(this)">📋 複製</button>
+                                    <div class="code-block" style="font-size:0.85rem;">請讀「客訴報告_信豐豆類_0403.docx」與「維修工單異常記錄_Q1.xlsx」，比對信豐豆類這家客戶過去的維修歷史，幫我產出：
+1. 對外客訴回覆信（.docx，語氣誠懇專業，不推卸責任）
+2. 對內根因分析報告（.docx，標出這是不是系統性問題、短期處理與中長期改善、責任單位建議）
+若發現同客戶同類故障 ≥ 3 次，請在內部報告標紅提醒「高風險客戶，建議升級處理層級」。</div>
+                                </div>
+                            </div>
+
+                            <!-- 研發主管 -->
+                            <div class="bg-white p-6 rounded-xl border-2 border-emerald-300 shadow-md transition hover:shadow-lg">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <div class="text-3xl">🔬</div>
+                                    <h3 class="text-xl font-bold text-emerald-800">研發主管</h3>
+                                </div>
+                                <p class="text-gray-700 mb-3 text-sm"><strong>情境：</strong>MG-300 新機 BOM 4/10 剛定版，要在週五產品會議上跟電機部、採購部說明：跟 MG-200 到底差在哪、成本增加多少、哪些零件要注意備料與重新認證。</p>
+                                <div class="bg-emerald-50 border-l-4 border-emerald-400 p-3 mb-3 text-sm">
+                                    <p class="font-semibold text-emerald-800 mb-1">📂 使用素材：</p>
+                                    <ul class="text-gray-700 list-disc pl-5 space-y-1">
+                                        <li>data/BOM_磨漿機_MG-200.xlsx（舊機型）</li>
+                                        <li>角色分流練習/BOM_磨漿機_MG-300.xlsx（新機型）</li>
+                                        <li>角色分流練習/研發白板_MG300規劃.jpg（白板照）</li>
+                                    </ul>
+                                </div>
+                                <div class="code-container" style="margin:0;">
+                                    <button class="copy-btn" onclick="copyPrompt(this)">📋 複製</button>
+                                    <div class="code-block" style="font-size:0.85rem;">請比對兩份 BOM（舊機 MG-200 vs 新機 MG-300），產出一份差異分析 Excel，包含三個工作表：
+1. 差異總覽（新增/刪除/規格變更/價格變更，依成本影響大小排序）
+2. 完整料件對照（並排顯示，差異列用底色標示）
+3. 風險與建議（新料件供應商風險、規格升級是否需重新耐久試驗、是否涉及 CE 重新認證）
+最後請額外看白板照「研發白板_MG300規劃.jpg」，把白板上的里程碑與待確認事項整理成另一份 Word 週會報告。</div>
+                                </div>
+                            </div>
+
+                            <!-- 行銷主管 -->
+                            <div class="bg-white p-6 rounded-xl border-2 border-pink-300 shadow-md transition hover:shadow-lg">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <div class="text-3xl">📣</div>
+                                    <h3 class="text-xl font-bold text-pink-800">行銷主管</h3>
+                                </div>
+                                <p class="text-gray-700 mb-3 text-sm"><strong>情境：</strong>上週 3/18 去上海 FHC 食品展剛回來，名片一大疊（亞洲各國採購 & OEM 廠），老闆又要你用新機 MG-300 的白板資料寫一份對外宣傳短文，順便把舊型錄更新。</p>
+                                <div class="bg-pink-50 border-l-4 border-pink-400 p-3 mb-3 text-sm">
+                                    <p class="font-semibold text-pink-800 mb-1">📂 使用素材：</p>
+                                    <ul class="text-gray-700 list-disc pl-5 space-y-1">
+                                        <li>角色分流練習/展會名片堆_上海食品展.jpg</li>
+                                        <li>角色分流練習/2025產品型錄文字稿.docx（舊版型錄）</li>
+                                        <li>角色分流練習/研發白板_MG300規劃.jpg（新機賣點）</li>
+                                    </ul>
+                                </div>
+                                <div class="code-container" style="margin:0;">
+                                    <button class="copy-btn" onclick="copyPrompt(this)">📋 複製</button>
+                                    <div class="code-block" style="font-size:0.85rem;">請完成三件事：
+1. 讀「展會名片堆_上海食品展.jpg」，把每張名片的聯絡資訊（姓名、公司、職稱、國別、Email、電話）整理進「海外客戶通訊錄.xlsx」。
+2. 讀「研發白板_MG300規劃.jpg」萃取出 MG-300 的 3 大賣點（處理量、成本、故障率改善）。
+3. 參考「2025產品型錄文字稿.docx」的舊版口吻，寫一份 MG-300 的 LinkedIn 中英雙語新品發表短文（各約 200 字），結尾附上聯絡窗口。</div>
+                                </div>
+                            </div>
+
+                            <!-- 電機主管 -->
+                            <div class="bg-white p-6 rounded-xl border-2 border-orange-300 shadow-md transition hover:shadow-lg">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <div class="text-3xl">⚡</div>
+                                    <h3 class="text-xl font-bold text-orange-800">電機主管</h3>
+                                </div>
+                                <p class="text-gray-700 mb-3 text-sm"><strong>情境：</strong>Q1 剛過，你想對 13 筆維修工單做系統性分析：哪些客戶重複故障、哪個部位出問題最多、哪批零件可能有批號問題。月檢討會上要一份一頁的摘要報告。</p>
+                                <div class="bg-orange-50 border-l-4 border-orange-400 p-3 mb-3 text-sm">
+                                    <p class="font-semibold text-orange-800 mb-1">📂 使用素材：</p>
+                                    <ul class="text-gray-700 list-disc pl-5 space-y-1">
+                                        <li>角色分流練習/維修工單異常記錄_Q1.xlsx</li>
+                                        <li>角色分流練習/故障照片_MG200出漿口漏漿.jpg</li>
+                                    </ul>
+                                </div>
+                                <div class="code-container" style="margin:0;">
+                                    <button class="copy-btn" onclick="copyPrompt(this)">📋 複製</button>
+                                    <div class="code-block" style="font-size:0.85rem;">請分析「維修工單異常記錄_Q1.xlsx」，幫我產出一份一頁的 Q1 維修異常摘要 Word：
+1. TOP 3 重複故障客戶、TOP 3 故障部位、TOP 3 更換零件
+2. 是否有同一零件批次重複出現（例：某軸承型號在多筆工單） → 建議通知採購查批號
+3. 平均 MTTR（修復時間）與上季比較
+4. 建議改善方向（設計、採購、SOP、客戶教育）
+最後把「故障照片_MG200出漿口漏漿.jpg」的故障樣態描述寫進報告，作為案例佐證。</div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="bg-gradient-to-r from-amber-50 to-yellow-50 border-l-4 border-amber-500 p-6 rounded-xl my-8">
+                            <h4 class="text-lg font-bold text-amber-800 mb-2">💬 交換成品的小習慣</h4>
+                            <p class="text-amber-900">
+                                做完後請花 2 分鐘跟隔壁同事交換看：
+                                業務看看研發做的 BOM 比對，研發看看業務寫的客訴回覆——<strong>你會發現 AI 做的報告，其實就是自己部門的「常識」對另一部門來說是陌生的</strong>。這種跨部門互看，是讓 AI 產能真正進公司的最快捷徑。
+                            </p>
+                        </div>
+
+                        <div class="faq-box">
+                            <h4>❓ 角色練習常見 Q&amp;A</h4>
+                            <div class="faq-item">
+                                <p class="faq-question">Q：我不是這四個部門，怎麼辦？</p>
+                                <p class="faq-answer">➡ 選最接近的一題做。採購主管建議做研發題（BOM 比對）；品保主管建議做電機題（工單分析）。</p>
+                            </div>
+                            <div class="faq-item">
+                                <p class="faq-question">Q：AI 把我的部門資料搞錯了（例如把客訴當成好消息）？</p>
+                                <p class="faq-answer">➡ 告訴它「信豐豆類是客訴客戶，不是成交客戶，請重寫」。AI 需要你的 domain 知識當 checkpoint。</p>
+                            </div>
+                            <div class="faq-item">
+                                <p class="faq-question">Q：產出的內容不能直接用怎麼辦？</p>
+                                <p class="faq-answer">➡ 這很正常！把它當「初稿 90%」就好。剩下 10% 的數字與判斷，是你的附加價值。</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 技能工具庫 -->
+                <section id="skills-library" class="lesson-section">
+                    <div class="lesson-header" style="background: linear-gradient(135deg, #1e3a5f, #2d6a4f); border-bottom: 5px solid #4ade80;">
+                        <span class="meta-tag">🎁 課後禮物</span>
+                        <h2>技能工具庫：12 個祥鼎專用 SOP 帶回家</h2>
+                        <p class="mt-2 opacity-90">我們幫你做好了 12 個製造業專用技能範本（8 個通用 + 4 個部門專用），下載後導入 Claude Desktop 就能反覆使用。</p>
+                    </div>
+                    <div class="lesson-content">
+
+                        <div class="section-title">🛠️ 先學會：Skill 是什麼？怎麼用？</div>
+                        <p>Skill 就是一份 <strong>「SOP 說明書」</strong>，你在 Claude Desktop 裡建好一個 Skill，以後只要打 <code>/技能名稱</code> 就能觸發，AI 會自動按照你設定的流程跑！</p>
+
+                        <div class="bg-gray-50 border border-gray-200 p-6 rounded-2xl my-6 shadow-sm">
+                            <h4 class="text-xl font-bold text-slate-800 mb-4 border-b pb-2">📝 三步驟建立你的專屬技能</h4>
+                            <ol class="list-decimal list-inside space-y-4 text-slate-700 text-lg">
+                                <li>
+                                    <strong>打開 Skill 建立介面</strong>：在 Claude Desktop 中找到 <strong>Skills</strong> 功能，點選 <strong>「+ 建立新技能」</strong>。
+                                </li>
+                                <li>
+                                    <strong>設定名稱與內容</strong>：
+                                    <ul class="list-disc pl-8 mt-2 text-base text-gray-600 space-y-1">
+                                        <li><strong>名稱</strong>：取一個簡短好記的名字（例：<code>報帳</code>、<code>名片</code>）</li>
+                                        <li><strong>指令內容</strong>：貼入 SOP 文字，說明觸發後要做什麼、格式規則是什麼</li>
+                                    </ul>
+                                </li>
+                                <li>
+                                    <strong>用 <code>/名稱</code> 一鍵觸發</strong>：以後在對話框輸入 <code>/報帳</code>，AI 就會自動載入那份 SOP 並按照規則執行！
+                                </li>
+                            </ol>
+                        </div>
+
+                        <div class="alert alert-success">
+                            <h3 class="font-bold text-green-800 text-lg mb-2">💡 核心觀念</h3>
+                            <p class="text-green-900">
+                                Skill = <strong>「教一次，用一輩子」</strong>。<br>
+                                你花 5 分鐘設定好一個 Skill，以後只要打 <code>/報帳</code>、<code>/名片</code>、<code>/追蹤信</code> 就能秒觸發，不用每次重複解釋 SOP！
+                            </p>
+                        </div>
+
+                        <div class="section-title mt-10">🛠️ 如何把技能安裝到你的管家大腦裡？</div>
+                        
+                        <div class="my-6 text-center">
+                            <img src="https://raymondhouch.com/wp-content/uploads/2026/03/plugin-skill-gpts-vs-skill-1-scaled-jpg.webp" alt="Skill 的模組化概念" class="rounded-xl shadow-md border border-gray-200 mx-auto max-w-full h-auto" style="max-height: 350px;">
+                            <p class="text-gray-500 text-sm mt-2">▲ 觀念示意：Skill 就像是一個個可以隨插即用的 SOP 指令包，比傳統的 GPTs 更輕量且可疊加 <span class="italic text-gray-400">(圖片來源：雷蒙)<a href="#ref-4" class="text-blue-600 hover:text-blue-800 hover:underline ml-1">[註4]</a></span></p>
+                        </div>
+                        
+                        <div class="bg-indigo-50 border border-indigo-100 p-6 rounded-2xl my-6">
+                            <h4 class="text-xl font-bold text-indigo-800 mb-4 border-b border-indigo-200 pb-2">📂 操作步驟：複製貼上，30秒搞定</h4>
+                            <ol class="list-decimal list-inside space-y-3 text-indigo-900 text-lg">
+                                <li>點擊下方你想要的工具卡片，下載附檔名為 <code>.md</code> 的檔案。</li>
+                                <li>用電腦內建的<strong>記事本</strong>（或文字編輯器）打開它，<strong>全選並複製</strong>裡面的所有文字。</li>
+                                <li>回到 Claude Desktop 軟體，點擊右上角或左側欄找到 <strong>Skills (技能)</strong> 選單。</li>
+                                <li>點擊 <strong>+ Create New Skill (建立新技能)</strong>。</li>
+                                <li>將你剛剛複製的文字，完整<strong>拖曳或貼入到指令欄位</strong>，儲存！</li>
+                            </ol>
+                            
+                            <h4 class="text-xl font-bold text-indigo-800 mt-8 mb-4 border-b border-indigo-200 pb-2">✨ 如何開始使用它？</h4>
+                            <p class="text-indigo-900 text-lg mb-2">以後每次交辦任務，你不需要再重寫一堆規則，只要使用斜線快捷鍵：</p>
+                            <ul class="list-none space-y-2 text-indigo-900 text-lg pl-4 border-l-4 border-indigo-400">
+                                <li>👉 在對話框輸入斜線 <strong><code>/</code></strong> 就會跳出選單，點選你建好的技能（例如 <strong><code>/報帳</code></strong>）。</li>
+                                <li>👉 接著拖入發票照片並按下 Enter，Claude 就會自動調用那個 SOP 幫你完美做事！</li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-teal-50 to-emerald-50 border-l-4 border-teal-500 p-6 rounded-xl my-8">
+                            <h4 class="text-lg font-bold text-teal-800 mb-2">💡 培訓核心理念：Skill 是活的，請大膽魔改！</h4>
+                            <p class="text-teal-900">
+                                教學的最高境界是不要只當一個「使用者」，而是練習當一個「AI 應用設計者」。您可以隨時用記事本打開下載的 <code>.md</code> 檔案，把裡頭的「請加上某某主管簽名區塊」修改成符合你自己單位的真實 SOP。<br>
+                                <strong>如果您設計出了好用的新 SOP 提示詞，強烈鼓勵您分享到部門群組，讓全公司一起享受這份效率提升！</strong>
+                            </p>
+                        </div>
+
+                        <div class="section-title mt-12">⬇️ 現成 SOP 範本下載（8 個通用）</div>
+                        <p>以下 8 個通用型 SOP 範本，全公司四個部門都用得到：</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
+                            <a href="skills/01_名片轉通訊錄.md" download class="block bg-white p-5 rounded-xl border border-gray-200 shadow-sm transition hover:shadow-md hover:border-green-400 no-underline">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="text-2xl">📸</div>
+                                    <code class="bg-green-100 text-green-800 px-2 py-1 rounded text-sm font-bold">/名片</code>
+                                </div>
+                                <h3 class="text-lg font-bold text-green-700 mb-1">展會名片 → 海外客戶通訊錄</h3>
+                                <p class="text-gray-500 text-sm">拍名片照片，持續追加寫入通訊錄 Excel；自動判別國別、保留 +國碼格式、內建防重複</p>
+                            </a>
+                            <a href="skills/02_會議紀錄轉追蹤信.md" download class="block bg-white p-5 rounded-xl border border-gray-200 shadow-sm transition hover:shadow-md hover:border-green-400 no-underline">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="text-2xl">📧</div>
+                                    <code class="bg-green-100 text-green-800 px-2 py-1 rounded text-sm font-bold">/追蹤信</code>
+                                </div>
+                                <h3 class="text-lg font-bold text-green-700 mb-1">會議紀錄 → 追蹤信</h3>
+                                <p class="text-gray-500 text-sm">讀 Q2 業務回顧、產品檢討會紀錄，自動產出每位負責人的提醒 Email 並整理未指派事項</p>
+                            </a>
+                            <a href="skills/03_多月報表異常摘要.md" download class="block bg-white p-5 rounded-xl border border-gray-200 shadow-sm transition hover:shadow-md hover:border-green-400 no-underline">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="text-2xl">📊</div>
+                                    <code class="bg-green-100 text-green-800 px-2 py-1 rounded text-sm font-bold">/主管摘要</code>
+                                </div>
+                                <h3 class="text-lg font-bold text-green-700 mb-1">多月報表 → 異常摘要</h3>
+                                <p class="text-gray-500 text-sm">業績/服務/成本多份報表交叉比對；抓出重複故障客戶、零件進價異常、毛利率異常</p>
+                            </a>
+                            <a href="skills/04_發票照片轉報帳表.md" download class="block bg-white p-5 rounded-xl border border-gray-200 shadow-sm transition hover:shadow-md hover:border-green-400 no-underline">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="text-2xl">🧾</div>
+                                    <code class="bg-green-100 text-green-800 px-2 py-1 rounded text-sm font-bold">/報帳</code>
+                                </div>
+                                <h3 class="text-lg font-bold text-green-700 mb-1">發票收據 → 報帳總表</h3>
+                                <p class="text-gray-500 text-sm">出差/展會/客戶招待/零件採購憑證，自動分類歸戶；外幣自動換算、超過 5000 標主管核章</p>
+                            </a>
+                            <a href="skills/05_白板照轉專案進度表.md" download class="block bg-white p-5 rounded-xl border border-gray-200 shadow-sm transition hover:shadow-md hover:border-green-400 no-underline">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="text-2xl">📋</div>
+                                    <code class="bg-green-100 text-green-800 px-2 py-1 rounded text-sm font-bold">/白板</code>
+                                </div>
+                                <h3 class="text-lg font-bold text-green-700 mb-1">研發白板 → 專案進度表</h3>
+                                <p class="text-gray-500 text-sm">MG-300 開發白板、展會籌備時間軸秒變結構化 Excel；自動抽出 KPI 目標與待確認事項</p>
+                            </a>
+                            <a href="skills/06_離職交接文件產生器.md" download class="block bg-white p-5 rounded-xl border border-gray-200 shadow-sm transition hover:shadow-md hover:border-green-400 no-underline">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="text-2xl">📁</div>
+                                    <code class="bg-green-100 text-green-800 px-2 py-1 rounded text-sm font-bold">/交接</code>
+                                </div>
+                                <h3 class="text-lg font-bold text-green-700 mb-1">工作資料夾 → 交接文件</h3>
+                                <p class="text-gray-500 text-sm">掃描工作資料夾，自動產出 7 章節交接文件；含紅燈待決清單與定期例行工作</p>
+                            </a>
+                            <a href="skills/07_歷史報價單轉新報價.md" download class="block bg-white p-5 rounded-xl border border-gray-200 shadow-sm transition hover:shadow-md hover:border-green-400 no-underline">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="text-2xl">💰</div>
+                                    <code class="bg-green-100 text-green-800 px-2 py-1 rounded text-sm font-bold">/報價</code>
+                                </div>
+                                <h3 class="text-lg font-bold text-green-700 mb-1">歷史報價單 → 新報價</h3>
+                                <p class="text-gray-500 text-sm">參考去年類似客戶報價，保留公司格式套新專案；自動列出業務需確認清單</p>
+                            </a>
+                            <a href="skills/08_LINE對話結案與分工.md" download class="block bg-white p-5 rounded-xl border border-gray-200 shadow-sm transition hover:shadow-md hover:border-green-400 no-underline">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="text-2xl">💬</div>
+                                    <code class="bg-green-100 text-green-800 px-2 py-1 rounded text-sm font-bold">/LINE總結</code>
+                                </div>
+                                <h3 class="text-lg font-bold text-green-700 mb-1">LINE 群組 → 待辦分工</h3>
+                                <p class="text-gray-500 text-sm">客戶/內部群組匯出 .txt，秒過濾貼圖閒聊，精煉成決議 + 分工 + 風險提示</p>
+                            </a>
+                        </div>
+
+                        <div class="section-title mt-12">🎯 部門專用 SOP（4 個）</div>
+                        <p>針對業務、研發、行銷、電機四個部門設計的深度技能：</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
+                            <a href="skills/09_維修工單數位化.md" download class="block bg-white p-5 rounded-xl border-2 border-orange-200 shadow-sm transition hover:shadow-md hover:border-orange-500 no-underline">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="text-2xl">⚡</div>
+                                    <code class="bg-orange-100 text-orange-800 px-2 py-1 rounded text-sm font-bold">/工單</code>
+                                    <span class="ml-auto text-xs bg-orange-500 text-white px-2 py-0.5 rounded">電機主管</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-orange-700 mb-1">手寫工單 → 結構化異常分析</h3>
+                                <p class="text-gray-500 text-sm">師傅帶回來的工單自動數位化，並偵測「重複故障客戶」「零件批次異常」</p>
+                            </a>
+                            <a href="skills/10_客訴根因分析.md" download class="block bg-white p-5 rounded-xl border-2 border-blue-200 shadow-sm transition hover:shadow-md hover:border-blue-500 no-underline">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="text-2xl">💼</div>
+                                    <code class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-sm font-bold">/客訴</code>
+                                    <span class="ml-auto text-xs bg-blue-500 text-white px-2 py-0.5 rounded">業務主管</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-blue-700 mb-1">客訴 → 對外回覆 + 對內根因分析</h3>
+                                <p class="text-gray-500 text-sm">讀客訴報告 + 比對歷史維修紀錄，一次產出對外誠懇信與對內根因報告；高風險客戶自動警示</p>
+                            </a>
+                            <a href="skills/11_BOM比對.md" download class="block bg-white p-5 rounded-xl border-2 border-emerald-200 shadow-sm transition hover:shadow-md hover:border-emerald-500 no-underline">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="text-2xl">🔬</div>
+                                    <code class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-sm font-bold">/BOM比對</code>
+                                    <span class="ml-auto text-xs bg-emerald-500 text-white px-2 py-0.5 rounded">研發主管</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-emerald-700 mb-1">新舊 BOM 比對 → 差異 + 認證風險</h3>
+                                <p class="text-gray-500 text-sm">兩份 BOM 快速比對，產出三張工作表；提示供應商風險、CE 重新認證、耐久測試建議</p>
+                            </a>
+                            <a href="skills/12_海外詢價回應.md" download class="block bg-white p-5 rounded-xl border-2 border-pink-200 shadow-sm transition hover:shadow-md hover:border-pink-500 no-underline">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <div class="text-2xl">📣</div>
+                                    <code class="bg-pink-100 text-pink-800 px-2 py-1 rounded text-sm font-bold">/海外詢價</code>
+                                    <span class="ml-auto text-xs bg-pink-500 text-white px-2 py-0.5 rounded">行銷/海外業務</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-pink-700 mb-1">海外詢價信 → 中文內部版 + 英文回覆</h3>
+                                <p class="text-gray-500 text-sm">英文詢價信同時產出中文內部傳閱版（給研發備料）與英文正式回覆草稿</p>
+                            </a>
+                        </div>
+
+                        <div class="bg-gray-50 p-5 mt-6 border-l-4 border-green-500 rounded-r-lg italic text-gray-600">
+                            💡 小秘訣：這 12 個技能只是起點！你可以用記事本打開任何一個 .md 檔案看它怎麼寫的，然後照樣改成你自己部門更細的 SOP。比如「每次收到泰國客戶信件自動抽取訂單資訊」、「每週五自動彙整工廠進度報告」⋯⋯想到什麼就做什麼，並分享到公司內部群組，讓大家一起用起來！
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 第四階段：未來辦公藍圖與進階火力展示 -->
+                <section id="advance" class="lesson-section">
+                    <div class="lesson-header">
+                        <span class="meta-tag">開拓想像力</span>
+                        <h2>第四階段：未來辦公藍圖與進階展示</h2>
+                        <p class="mt-2 opacity-90">當你的手邊雜事被自動化後，AI 還能為大家做什麼？</p>
+                    </div>
+                    <div class="lesson-content">
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-8">
+                            
+                            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm transition hover:shadow-md">
+                                <div class="text-3xl mb-3">📱</div>
+                                <h3 class="text-xl font-bold text-green-700 mb-2">遠端遙控 (Dispatch)</h3>
+                                <p class="text-gray-600">展場/客戶端出差時，透過手機 App 遙控辦公室電腦：「幫我把 B 槽報價資料夾裡今早寫的『日本田中報價.xlsx』轉 PDF 並寄給客戶」。</p>
+                            </div>
+
+                            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm transition hover:shadow-md">
+                                <div class="text-3xl mb-3">🔗</div>
+                                <h3 class="text-xl font-bold text-green-700 mb-2">外部系統串接 (Connectors)</h3>
+                                <p class="text-gray-600">Cowork 可外掛 Google Drive、Notion、Slack 甚至 ERP 匯出檔：「幫我把 Slack 業務群剛討論的下週拜訪名單，寫進 Notion 的客戶追蹤表」。</p>
+                            </div>
+
+                            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm transition hover:shadow-md">
+                                <div class="text-3xl mb-3">💬</div>
+                                <h3 class="text-xl font-bold text-green-700 mb-2">破解 LINE 封閉系統的神招</h3>
+                                <p class="text-gray-600">雖然 LINE 無法直接串接，但只要善用：<strong>「右上角匯出 txt 聊天紀錄」 → 丟進 Cowork 資料夾 → <code>/LINE總結</code></strong>，一樣能一秒把客戶群組討論整理成決議 + 分工！</p>
+                            </div>
+
+                            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm transition hover:shadow-md">
+                                <div class="text-3xl mb-3">⏰</div>
+                                <h3 class="text-xl font-bold text-green-700 mb-2">定時排程 (Scheduled Tasks)</h3>
+                                <p class="text-gray-600">設定日常任務自動執行：「每週一早上 9 點，彙整上週所有維修工單產出異常摘要」、「每月 1 日整合上月業績報表寄給老闆」。</p>
+                            </div>
+
+                            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm transition hover:shadow-md">
+                                <div class="text-3xl mb-3">🧰</div>
+                                <h3 class="text-xl font-bold text-green-700 mb-2">技能庫 (Skills)</h3>
+                                <p class="text-gray-600">把祥鼎內部的 SOP 與規則轉成技能庫。以後呼叫 <code>/BOM比對</code>、<code>/客訴</code>、<code>/報價</code> 就能自動套規則做事；規則改了，全公司一起改一處即可。</p>
+                            </div>
+
+                            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm transition hover:shadow-md">
+                                <div class="text-3xl mb-3">📂</div>
+                                <h3 class="text-xl font-bold text-green-700 mb-2">特定專案 (Projects)</h3>
+                                <p class="text-gray-600">大案子（例如 MG-300 上海展、日本田中 5 年供應合約）開獨立專案。AI 只在該專案框架下理解對話與規則，不會跟其他庶務混淆。</p>
+                            </div>
+
+                        </div>
+                        
+                        <!-- 課後挑戰區塊 -->
+                        <div class="mt-16 border-2 border-indigo-200 shadow-xl rounded-2xl overflow-hidden">
+                            <div class="bg-indigo-600 px-6 py-4">
+                                <h3 class="text-white font-bold text-xl text-center">🏁 結訓挑戰：把你的第一件雜事交辦出去！</h3>
+                            </div>
+                            <div class="p-8 text-center bg-indigo-50">
+                                <p class="text-gray-700 text-lg mb-6">
+                                    教學看再多，不如親自動手做一次！真正的學習發生在課程結束之後：
+                                </p>
+                                <div class="inline-block text-left bg-white p-6 rounded-xl shadow-sm border border-indigo-100 mb-6 max-w-2xl w-full">
+                                    <ul class="space-y-4 text-indigo-900">
+                                        <li class="flex items-start"><span class="mr-3 text-xl">1️⃣</span> 選擇一件你在祥鼎日常最討厭的重複性文書作業（客訴回覆、BOM 比對、報價翻舊檔、展會名片整理⋯）。</li>
+                                        <li class="flex items-start"><span class="mr-3 text-xl">2️⃣</span> 從上方 12 個技能庫中，下載最接近的 Skill 範本，用記事本打開並改成你部門真實 SOP。</li>
+                                        <li class="flex items-start"><span class="mr-3 text-xl">3️⃣</span> 在 Cowork 實際跑一次，把<strong>成功的對話截圖與節省時間心得</strong>，分享到部門群組或下次週會！</li>
+                                    </ul>
+                                </div>
+                                <div class="text-2xl font-black text-indigo-900 mb-2 mt-4">"你是主管，不再是打字員。"</div>
+                                <p class="text-indigo-600 font-semibold mb-2">恭喜您完成 115Q2-2 祥鼎食品機械 AI 辦公助理實戰訓練！</p>
+                            </div>
+                        </div>
+
+                        <!-- 參考資料與重點延伸 (於第四階段尾端顯示) -->
+                        <div class="mt-12 p-8 bg-gray-50 rounded-xl border border-gray-200 text-sm text-gray-600 shadow-inner">
+                            <h4 class="text-lg font-bold text-gray-800 mb-4 border-b border-gray-300 pb-2">📚 參考資料與重點延伸</h4>
+                            <ul class="space-y-4">
+                                <li id="ref-1" class="transition duration-500 rounded p-2">
+                                    <span class="font-bold text-blue-700">[註1] RAR 設計攻略 Riven：</span><br>
+                                    <a href="https://rar.design/posts/claude-cowork" target="_blank" class="text-blue-500 hover:underline">Claude Cowork 完整教學：功能介紹、設定步驟與實際應用</a>
+                                    <p class="text-gray-500 mt-1">💡 本教材引用其：<span class="bg-gray-200 px-1 rounded">Chat vs Cowork 觀念</span> 與 <span class="bg-gray-200 px-1 rounded">安神丸資安防護邏輯</span></p>
+                                </li>
+                                <li id="ref-2" class="transition duration-500 rounded p-2">
+                                    <span class="font-bold text-blue-700">[註2] 雷蒙 數字工作與生活：</span><br>
+                                    <a href="https://raymondhouch.com/lifehacker/digital-workflow/claude-cowork-vs-notebooklm-vs-code/" target="_blank" class="text-blue-500 hover:underline">Claude Cowork 更好用了？它跟 NotebookLM 差在哪？</a>
+                                    <p class="text-gray-500 mt-1">💡 本教材引用其：<span class="bg-gray-200 px-1 rounded">NotebookLM 幫想想 vs Cowork 幫做做</span> 觀念</p>
+                                </li>
+                                <li id="ref-3" class="transition duration-500 rounded p-2">
+                                    <span class="font-bold text-blue-700">[註3] 推薦課後影片 / Papaya 電腦教室：</span><br>
+                                    <a href="https://www.youtube.com/watch?v=_cVTzXvb7xs" target="_blank" class="text-blue-500 hover:underline">被徹底解放能力！Claude 電腦版重大更新 (Cowork)</a>
+                                    <p class="text-gray-500 mt-1">💡 含豐富的情境動畫故事，非常適合推薦給初學同仁觀賞。</p>
+                                </li>
+                                <li id="ref-4" class="transition duration-500 rounded p-2">
+                                    <span class="font-bold text-blue-700">[註4] 雷蒙 數字工作與生活：</span><br>
+                                    <a href="https://raymondhouch.com/lifehacker/digital-workflow/claude-code-skill/" target="_blank" class="text-blue-500 hover:underline">Claude Code 的 CLAUDE.md 和 SKILL 教學</a>
+                                    <p class="text-gray-500 mt-1">💡 本教材引用其：<span class="bg-gray-200 px-1 rounded">Skill 模組化觀念圖解</span></p>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Interactive Scripts -->
+    <script>
+        function showLesson(lessonId) {
+            // Hide all
+            document.querySelectorAll('.lesson-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+            
+            // Show target
+            document.getElementById(lessonId).classList.add('active');
+            
+            // Activate corresponding sidebar item
+            event.currentTarget.classList.add('active');
+            
+            // Close sidebar on mobile
+            document.getElementById('sidebar').classList.remove('open');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Mobile menu toggle
+        document.getElementById('menu-toggle-btn').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+        });
+
+        // Copy button function
+        function copyPrompt(btn) {
+            const codeBlock = btn.nextElementSibling;
+            const textToCopy = codeBlock.innerText;
+            
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '✅ 已複製';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+            });
+        }
+
+        // Intercept footnote link clicks to jump to `#advance` section and scroll to the ref
+        document.querySelectorAll('a[href^="#ref-"]').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const refId = this.getAttribute('href').substring(1);
+                
+                // Trigger the #advance tab via its sidebar button so styling applies correctly
+                const advanceTabBtn = document.querySelector('[onclick="showLesson(\'advance\')"]');
+                if (advanceTabBtn) {
+                    advanceTabBtn.click();
+                }
+
+                // Wait for DOM to render the new active section, then scroll
+                setTimeout(() => {
+                    const refElement = document.getElementById(refId);
+                    if (refElement) {
+                        refElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        refElement.classList.add('bg-yellow-100');
+                        setTimeout(() => refElement.classList.remove('bg-yellow-100'), 2500);
+                    }
+                }, 150);
+            });
+        });
+    </script>
+</body>
+</html>
